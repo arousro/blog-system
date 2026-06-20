@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}登录{% endblock %}
+
+{% block content %}
+    <div style="max-width: 420px; margin: 0 auto;">
+        <div class="card">
+            <h2 style="font-size: 20px; font-weight: 900; margin-bottom: 18px; text-align: center;">登录</h2>
+            <form method="POST">
+                <div class="field">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" required placeholder="请输入用户名">
+                </div>
+                <div class="field">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" required placeholder="请输入密码">
+                </div>
+                <div style="margin-top: 6px;">
+                    <button type="submit" class="btn btn-primary btn-block">登录</button>
+                </div>
+            </form>
+            <div style="margin-top: 16px; text-align: center;">
+                <a href="{{ url_for('register') }}" style="font-size: 14px; color: var(--primary); text-decoration: none;">
+                    没有账号？立即注册
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

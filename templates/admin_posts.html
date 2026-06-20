@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}帖子管理{% endblock %}
+
+{% block content %}
+  <div class="title" style="font-size:18px;">帖子管理</div>
+  <div class="meta" style="margin-top:6px;">查看 / 删除全站帖子（仅管理员）</div>
+
+  {% for post in posts.items %}
+  <div class="card" style="display:flex; gap:12px; align-items:flex-start;">
+    <div style="flex:1; min-width:0;">
+      <div style="font-size:15px;font-weight:950;">
+        <a href="{{ url_for('post', post_id=post.id) }}" style="color:var(--text); text-decoration:none;">
+          {{ post.title }}
+        </a>
+      </div>
+      <div class="meta" style="margin-top:4px;">
+        作者：{{ post.author.username }}
+        · {{ post.date_posted.strftime('%Y-%m-%d %H:%M') }}
+        · 分类：{{ post.category.name if post.category else '未分类' }}
+      </div>
+      <div class="meta" style="margin-top:4px;">
+        👀 {{ post.views }} · 👍 {{ post.like_count }} · ⭐ {{ post.favorite_count }} · 💬 {{ post.comments|length }}
+      </div>
+    </div>
+    <form method="POST" action="{{ url_for('delete_post', post_id=post.id) }}" style="display:inline;"
+          onsubmit="return confirm('确定要删除这条帖子吗？该帖下的评论也会被删除。');">
+      <button type="submit" class="btn btn-danger btn-sm">删除</button>
+    </form>
+  </div>
+  {% endfor %}
+
+  {% if posts.items|length == 0 %}
+  <div class="state">
+    <div class="state-title">暂无帖子</div>
+    <div class="state-hint">当前系统中还没有任何内容。</div>
+  </div>
+  {% endif %}
+
+  {% if posts.pages > 1 %}
+  <div class="pagination">
+    {% if posts.has_prev %}
+      <a class="page-link" href="{{ url_for('admin_posts', page=posts.prev_num) }}">上一页</a>
+    {% endif %}
+    {% for page_num in posts.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+      {% if page_num %}
+        {% if page_num == posts.page %}
+          <span class="page-current">{{ page_num }}</span>
+        {% else %}
+          <a class="page-link" href="{{ url_for('admin_posts', page=page_num) }}">{{ page_num }}</a>
+        {% endif %}
+      {% else %}
+        <span class="page-ellipsis">…</span>
+      {% endif %}
+    {% endfor %}
+    {% if posts.has_next %}
+      <a class="page-link" href="{{ url_for('admin_posts', page=posts.next_num) }}">下一页</a>
+    {% endif %}
+  </div>
+  {% endif %}
+{% endblock %}
+

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+    <h1 style="font-size: 20px; margin-bottom: 20px;">{{ category.name }} 分类的文章</h1>
+
+    {% for post in posts.items %}
+    <div class="post" style="padding: 16px 0; border-bottom: 1px solid #f0f0f0;">
+        <h2 style="font-size: 18px; margin-bottom: 8px;"><a href="{{ url_for('post', post_id=post.id) }}" style="color: #333; text-decoration: none;">{{ post.title }}</a></h2>
+        <div style="font-size: 12px; color: #777; margin-bottom: 6px;">作者：{{ post.author.username }} | 发布时间：{{ post.date_posted.strftime('%Y-%m-%d') }}</div>
+        <div style="font-size: 12px; color: #777; margin-bottom: 8px;">
+            标签：
+            {% if post.tags %}
+                {% for tag in post.tags %}
+                    <a href="{{ url_for('tag_posts', tag_id=tag.id) }}" style="color: #007bff; text-decoration: none;">#{{ tag.name }}</a>{% if not loop.last %} {% endif %}
+                {% endfor %}
+            {% else %}
+                无
+            {% endif %}
+        </div>
+        <p style="color: #666;">{{ post.content|striptags|truncate(200) }}...</p>
+    </div>
+    {% endfor %}
+
+    {% if posts.items|length == 0 %}
+    <div style="text-align: center; padding: 40px 0; color: #999;">该分类下暂无文章</div>
+    {% endif %}
+
+    <div style="display: flex; justify-content: center; gap: 6px; margin-top: 24px; flex-wrap: wrap;">
+        {% if posts.has_prev %}
+            <a href="{{ url_for('category_posts', category_id=category.id, page=posts.prev_num) }}" style="padding: 6px 10px; background: #f0f0f0; border-radius: 6px; text-decoration: none; color: #333;">上一页</a>
+        {% endif %}
+
+        {% for page_num in posts.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if page_num %}
+                {% if page_num == posts.page %}
+                    <span style="padding: 6px 10px; background: #007bff; color: white; border-radius: 6px;">{{ page_num }}</span>
+                {% else %}
+                    <a href="{{ url_for('category_posts', category_id=category.id, page=page_num) }}" style="padding: 6px 10px; background: #f0f0f0; border-radius: 6px; text-decoration: none; color: #333;">{{ page_num }}</a>
+                {% endif %}
+            {% else %}
+                <span style="padding: 6px 6px; color: #999;">…</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if posts.has_next %}
+            <a href="{{ url_for('category_posts', category_id=category.id, page=posts.next_num) }}" style="padding: 6px 10px; background: #f0f0f0; border-radius: 6px; text-decoration: none; color: #333;">下一页</a>
+        {% endif %}
+    </div>
+{% endblock %}

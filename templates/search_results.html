@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}搜索结果：{{ keyword }}{% endblock %}
+
+{% block content %}
+    <div class="title" style="font-size: 18px;">搜索结果：“{{ keyword }}”</div>
+
+    <form method="GET" action="{{ url_for('search') }}" style="display:grid; grid-template-columns: 1.5fr 1fr 1fr 1fr auto; gap: 10px; margin: 12px 0 14px; align-items: end;">
+        <div class="field" style="margin:0;">
+            <label>关键词</label>
+            <input type="text" name="keyword" value="{{ keyword }}" placeholder="标题/正文/作者">
+        </div>
+        <div class="field" style="margin:0;">
+            <label>分类</label>
+            <select name="category_id">
+                <option value="">全部分类</option>
+                {% for c in categories %}
+                <option value="{{ c.id }}" {% if selected_category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field" style="margin:0;">
+            <label>标签</label>
+            <select name="tag_id">
+                <option value="">全部标签</option>
+                {% for t in tags %}
+                <option value="{{ t.id }}" {% if selected_tag_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field" style="margin:0;">
+            <label>排序</label>
+            <select name="sort">
+                <option value="relevance" {% if sort == 'relevance' %}selected{% endif %}>相关度</option>
+                <option value="latest" {% if sort == 'latest' %}selected{% endif %}>最新</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="height:40px;">筛选</button>
+    </form>
+
+    {% if posts.items %}
+    {% for post in posts.items %}
+    <div class="card">
+        <div class="post-header">
+            <a href="{{ url_for('user_profile', user_id=post.author.id) }}" style="text-decoration:none; color:inherit;">
+                {% if post.author.avatar_data %}
+                <img src="{{ url_for('avatar_image', user_id=post.author.id) }}" class="avatar" alt="avatar">
+                {% else %}
+                <div class="avatar">{{ post.author.username[0] }}</div>
+                {% endif %}
+            </a>
+            <div style="flex:1; min-width:0;">
+                <div style="font-size:14px; font-weight:950;">{{ post.author.username }}</div>
+                <div class="meta">{{ post.date_posted.strftime('%Y-%m-%d %H:%M') }} · 👀 {{ post.views }}</div>
+            </div>
+            {% if current_user.is_authenticated and current_user.id != post.author.id %}
+            <form method="POST" data-ajax="follow" action="{{ url_for('toggle_follow', user_id=post.author.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-sm {% if post.is_following_author %}btn-muted{% else %}btn-success{% endif %}">
+                    {% if post.is_following_author %}已关注{% else %}+ 关注{% endif %} ({{ post.author_followers_count }})
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+        <a href="{{ url_for('post', post_id=post.id) }}" style="text-decoration:none; color:inherit; display:block;">
+            <div class="title">{{ post.title }}</div>
+            <div class="kv" style="margin-bottom: 8px;">
+                分类：{{ post.category.name if post.category else '未分类' }}
+                {% if post.tags %}| 标签：{% for tag in post.tags %}<a href="{{ url_for('tag_posts', tag_id=tag.id) }}">#{{ tag.name }}</a>{% if not loop.last %} {% endif %}{% endfor %}{% endif %}
+            </div>
+            <div class="excerpt">{{ post.content|striptags|truncate(220) }}</div>
+        </a>
+
+        <div class="actions">
+            <form method="POST" data-ajax="like" action="{{ url_for('toggle_like', post_id=post.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-sm {% if post.is_liked %}btn-danger{% else %}btn-muted{% endif %}">👍 {{ post.like_count }}</button>
+            </form>
+            <form method="POST" data-ajax="favorite" action="{{ url_for('toggle_favorite', post_id=post.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-sm {% if post.is_favorited %}btn-warning{% else %}btn-muted{% endif %}">⭐ {{ post.favorite_count }}</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if posts.pages > 1 %}
+    <div class="pagination">
+        {% if posts.has_prev %}
+            <a class="page-link" href="{{ url_for(pagination_endpoint, page=posts.prev_num, **pagination_params) }}">上一页</a>
+        {% endif %}
+        {% for page_num in posts.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if page_num %}
+                {% if page_num == posts.page %}
+                    <span class="page-current">{{ page_num }}</span>
+                {% else %}
+                    <a class="page-link" href="{{ url_for(pagination_endpoint, page=page_num, **pagination_params) }}">{{ page_num }}</a>
+                {% endif %}
+            {% else %}
+                <span class="page-ellipsis">…</span>
+            {% endif %}
+        {% endfor %}
+        {% if posts.has_next %}
+            <a class="page-link" href="{{ url_for(pagination_endpoint, page=posts.next_num, **pagination_params) }}">下一页</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="state">
+        <div class="state-title">没有找到相关结果</div>
+        <div class="state-hint">换个关键词或调整分类/标签再试试。</div>
+    </div>
+    {% endif %}
+{% endblock %}

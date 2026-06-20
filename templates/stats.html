@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}数据面板{% endblock %}
+
+{% block content %}
+  <div class="title" style="font-size:18px;">数据面板</div>
+  <div class="meta" style="margin-top:6px;">全站关键指标 · 今日新增 · 热门榜单</div>
+
+  <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px;">
+    <div class="card">
+      <div class="meta">总文章</div>
+      <div style="font-size:22px;font-weight:950;">{{ total.posts }}</div>
+      <div class="meta" style="margin-top:6px;">今日 +{{ today.posts }}</div>
+    </div>
+    <div class="card">
+      <div class="meta">总评论</div>
+      <div style="font-size:22px;font-weight:950;">{{ total.comments }}</div>
+      <div class="meta" style="margin-top:6px;">今日 +{{ today.comments }}</div>
+    </div>
+    <div class="card">
+      <div class="meta">总浏览</div>
+      <div style="font-size:22px;font-weight:950;">{{ total.views }}</div>
+      <div class="meta" style="margin-top:6px;">今日 +{{ today.views }}</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 12px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+      <div>
+        <div style="font-size:14px;font-weight:950;">近 7 天浏览趋势</div>
+        <div class="meta">按访问事件统计（用于今日/趋势展示）</div>
+      </div>
+    </div>
+    <canvas id="viewsChart" height="96" style="margin-top:10px;"></canvas>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-top: 12px;">
+    <div class="card">
+      <div style="font-size:14px;font-weight:950;">热门文章 Top 10</div>
+      <div class="meta" style="margin-top:6px;">综合分 = views + 2×点赞 + 2×收藏</div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
+        {% for row in hot_posts %}
+          {% set p = row[0] %}
+          <a href="{{ url_for('post', post_id=p.id) }}" style="text-decoration:none;">
+            <div style="font-size:13px; font-weight:950; color:var(--text); line-height:1.35;">{{ loop.index }}. {{ p.title }}</div>
+            <div class="meta">👀 {{ p.views }} · 👍 {{ row.like_count }} · ⭐ {{ row.favorite_count }}</div>
+          </a>
+        {% endfor %}
+        {% if hot_posts|length == 0 %}
+          <div class="meta" style="margin-top:10px;">暂无数据</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:14px;font-weight:950;">分类 / 标签 Top</div>
+      <div class="meta" style="margin-top:6px;">按文章数量统计</div>
+      <div style="margin-top:12px;">
+        <div style="font-size:13px;font-weight:950;">分类</div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+          {% for c, cnt in top_categories %}
+            <div style="display:flex; justify-content:space-between; gap:10px;">
+              <div style="color:var(--text);">{{ c.name }}</div>
+              <div class="meta">{{ cnt }}</div>
+            </div>
+          {% endfor %}
+          {% if top_categories|length == 0 %}
+            <div class="meta">暂无</div>
+          {% endif %}
+        </div>
+
+        <div style="font-size:13px;font-weight:950; margin-top:14px;">标签</div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+          {% for t, cnt in top_tags %}
+            <div style="display:flex; justify-content:space-between; gap:10px;">
+              <div style="color:var(--text);">{{ t.name }}</div>
+              <div class="meta">{{ cnt }}</div>
+            </div>
+          {% endfor %}
+          {% if top_tags|length == 0 %}
+            <div class="meta">暂无</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <script>
+    const labels = {{ trend.labels|tojson }};
+    const views = {{ trend.views|tojson }};
+    const ctx = document.getElementById('viewsChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: '浏览量',
+          data: views,
+          borderColor: 'rgba(37, 99, 235, 0.9)',
+          backgroundColor: 'rgba(37, 99, 235, 0.12)',
+          fill: true,
+          tension: 0.35,
+          pointRadius: 3,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+      }
+    });
+  </script>
+{% endblock %}
+

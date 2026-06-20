@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}管理面板{% endblock %}
+
+{% block content %}
+    <h2 style="font-size: 18px; font-weight: bold; margin-bottom: 20px;">管理面板</h2>
+    
+    <div style="background-color: #f8f9fa; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+        <h3 style="font-size: 16px; font-weight: bold; margin-bottom: 15px;">统计信息</h3>
+        <div style="display: flex; justify-content: space-around;">
+            <div style="text-align: center;">
+                <div style="font-size: 24px; font-weight: bold; color: #007bff;">{{ users|length }}</div>
+                <div style="font-size: 14px; color: #666;">总用户数</div>
+            </div>
+            <div style="text-align: center;">
+                <div style="font-size: 24px; font-weight: bold; color: #28a745;">{{ posts|length }}</div>
+                <div style="font-size: 14px; color: #666;">总文章数</div>
+            </div>
+            <div style="text-align: center;">
+                <div style="font-size: 24px; font-weight: bold; color: #ffc107;">{{ comments|length }}</div>
+                <div style="font-size: 14px; color: #666;">总评论数</div>
+            </div>
+        </div>
+    </div>
+    
+    <div>
+        <h3 style="font-size: 16px; font-weight: bold; margin-bottom: 15px;">最近文章</h3>
+        {% for post in posts[:5] %}
+        <div style="padding: 15px; border-bottom: 1px solid #f0f0f0;">
+            <div style="font-size: 16px; font-weight: bold; margin-bottom: 5px;">
+                <a href="{{ url_for('post', post_id=post.id) }}" style="color: #333; text-decoration: none;">{{ post.title }}</a>
+            </div>
+            <div style="font-size: 14px; color: #666;">
+                作者：{{ post.author.username }} | 发布时间：{{ post.date_posted.strftime('%Y-%m-%d %H:%M') }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% endblock %}

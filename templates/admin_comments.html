@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}评论管理{% endblock %}
+
+{% block content %}
+  <div class="title" style="font-size:18px;">评论管理</div>
+  <div class="meta" style="margin-top:6px;">查看 / 删除全站评论（仅管理员）</div>
+
+  {% for c in comments.items %}
+  <div class="card" style="display:flex; gap:12px; align-items:flex-start;">
+    <div style="flex:1; min-width:0;">
+      <div class="meta">
+        {{ c.author.username }} · {{ c.date_posted.strftime('%Y-%m-%d %H:%M') }}
+      </div>
+      <div class="excerpt" style="margin-top:4px;">
+        {{ c.content|truncate(200) }}
+      </div>
+      <div class="meta" style="margin-top:4px;">
+        所属帖子：
+        <a href="{{ url_for('post', post_id=c.post_id) }}" style="color:var(--primary); text-decoration:none;">
+          {{ c.post.title }}
+        </a>
+      </div>
+    </div>
+    <form method="POST" action="{{ url_for('admin_delete_comment', comment_id=c.id) }}" style="display:inline;"
+          onsubmit="return confirm('确定要删除这条评论吗？');">
+      <button type="submit" class="btn btn-danger btn-sm">删除</button>
+    </form>
+  </div>
+  {% endfor %}
+
+  {% if comments.items|length == 0 %}
+  <div class="state">
+    <div class="state-title">暂无评论</div>
+    <div class="state-hint">当前系统中还没有任何评论数据。</div>
+  </div>
+  {% endif %}
+
+  {% if comments.pages > 1 %}
+  <div class="pagination">
+    {% if comments.has_prev %}
+      <a class="page-link" href="{{ url_for('admin_comments', page=comments.prev_num) }}">上一页</a>
+    {% endif %}
+    {% for page_num in comments.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+      {% if page_num %}
+        {% if page_num == comments.page %}
+          <span class="page-current">{{ page_num }}</span>
+        {% else %}
+          <a class="page-link" href="{{ url_for('admin_comments', page=page_num) }}">{{ page_num }}</a>
+        {% endif %}
+      {% else %}
+        <span class="page-ellipsis">…</span>
+      {% endif %}
+    {% endfor %}
+    {% if comments.has_next %}
+      <a class="page-link" href="{{ url_for('admin_comments', page=comments.next_num) }}">下一页</a>
+    {% endif %}
+  </div>
+  {% endif %}
+{% endblock %}
+

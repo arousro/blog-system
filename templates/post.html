@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+    <div class="chip-row" style="margin-bottom: 10px;">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('home') }}">← 返回</a>
+    </div>
+
+    <div class="card">
+        <div class="title-xl" style="margin-bottom: 14px;">{{ post.title }}</div>
+        <div class="post-header" style="margin-bottom: 14px;">
+            <a href="{{ url_for('user_profile', user_id=post.author.id) }}" style="text-decoration:none; color:inherit;">
+                {% if post.author.avatar_data %}
+                <img src="{{ url_for('avatar_image', user_id=post.author.id) }}" class="avatar" alt="avatar">
+                {% else %}
+                <div class="avatar">{{ post.author.username[0] }}</div>
+                {% endif %}
+            </a>
+            <div style="flex:1; min-width:0;">
+                <div style="font-size:14px; font-weight:950;">{{ post.author.username }}</div>
+                <div class="meta">{{ post.date_posted.strftime('%Y-%m-%d %H:%M') }} · 👀 {{ post.views }}</div>
+            </div>
+            {% if current_user.is_authenticated and current_user.id != post.author.id %}
+            <form method="POST" data-ajax="follow" action="{{ url_for('toggle_follow', user_id=post.author.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-sm {% if post.is_following_author %}btn-muted{% else %}btn-success{% endif %}">
+                    {% if post.is_following_author %}已关注{% else %}+ 关注{% endif %} ({{ post.author_followers_count }})
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+        <div class="actions" style="margin-top: -2px; margin-bottom: 12px;">
+            <form method="POST" data-ajax="like" action="{{ url_for('toggle_like', post_id=post.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-sm {% if post.is_liked %}btn-danger{% else %}btn-muted{% endif %}">👍 {{ post.like_count }}</button>
+            </form>
+            <form method="POST" data-ajax="favorite" action="{{ url_for('toggle_favorite', post_id=post.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-sm {% if post.is_favorited %}btn-warning{% else %}btn-muted{% endif %}">⭐ {{ post.favorite_count }}</button>
+            </form>
+        </div>
+
+        <div class="post-content">{{ post.content|safe }}</div>
+    </div>
+
+    <div style="margin-top: 40px;">
+        <h3 style="font-size: 16px; font-weight: 950; margin-bottom: 16px;">评论</h3>
+        {% if current_user.is_authenticated %}
+        <form action="{{ url_for('add_comment', post_id=post.id) }}" method="POST">
+            <div class="field">
+                <label for="content">添加评论</label>
+                <textarea id="content" name="content" rows="4" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:fit-content;">提交评论</button>
+        </form>
+        {% else %}
+        <div class="state" style="padding:18px 10px; border: 1px dashed var(--border); border-radius: 12px; background: #fafafa;">
+            <div class="state-title">登录后才可以评论</div>
+            <div class="state-hint">
+                <a class="btn btn-primary btn-sm" href="{{ url_for('login') }}">去登录</a>
+            </div>
+        </div>
+        {% endif %}
+
+        <div style="margin-top: 30px;">
+            {% for comment in post.comments %}
+            <div style="padding: 14px 0; border-bottom: 1px solid var(--border);">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom: 8px;">
+                    {% if comment.author.avatar_data %}
+                    <img src="{{ url_for('avatar_image', user_id=comment.author.id) }}" class="avatar" alt="avatar" style="width:32px;height:32px;">
+                    {% else %}
+                    <div class="avatar" style="width:32px;height:32px;">{{ comment.author.username[0] }}</div>
+                    {% endif %}
+                    <div style="flex:1; min-width:0;">
+                        <div style="font-size: 13px; font-weight: 950;">{{ comment.author.username }}</div>
+                        <div class="meta">{{ comment.date_posted.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </div>
+                    {% if current_user.is_authenticated %}
+                    <form method="POST" action="{{ url_for('toggle_comment_like', comment_id=comment.id) }}" style="display:inline; margin-right:6px;">
+                        <button type="submit" class="btn btn-sm {% if comment.is_liked %}btn-danger{% else %}btn-muted{% endif %}">👍 {{ comment.like_count }}</button>
+                    </form>
+                    {% if current_user.is_admin %}
+                    <form method="POST" action="{{ url_for('admin_delete_comment', comment_id=comment.id) }}" style="display:inline;"
+                          onsubmit="return confirm('确定要删除这条评论吗？');">
+                        <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                    </form>
+                    {% endif %}
+                    {% else %}
+                    <span class="meta">👍 {{ comment.like_count }}</span>
+                    {% endif %}
+                </div>
+                <div class="excerpt" style="color:#475467;">{{ comment.content }}</div>
+            </div>
+            {% endfor %}
+
+            {% if post.comments|length == 0 %}
+            <div class="state">
+                <div class="state-title">还没有评论</div>
+                <div class="state-hint">成为第一个发表评论的人。</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block right_sidebar %}
+<div id="toc" class="toc"></div>
+
+<div style="margin-top: 14px;" class="toc">
+    <div class="toc-title">上一篇 / 下一篇</div>
+    <div class="meta" style="margin-top:6px;">
+        {% if prev_post %}
+        <div style="margin-bottom:8px;"><a href="{{ url_for('post', post_id=prev_post.id) }}" style="color:var(--text); text-decoration:none;">← {{ prev_post.title }}</a></div>
+        {% else %}
+        <div style="margin-bottom:8px; color: var(--muted);">← 暂无上一篇</div>
+        {% endif %}
+        {% if next_post %}
+        <div><a href="{{ url_for('post', post_id=next_post.id) }}" style="color:var(--text); text-decoration:none;">{{ next_post.title }} →</a></div>
+        {% else %}
+        <div style="color: var(--muted);">暂无下一篇 →</div>
+        {% endif %}
+    </div>
+</div>
+
+<div style="margin-top: 14px;" class="toc">
+    <div class="toc-title">相关推荐</div>
+    {% if related_posts %}
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+        {% for p in related_posts %}
+          <a href="{{ url_for('post', post_id=p.id) }}" style="text-decoration:none;">
+            <div style="font-size:13px; font-weight:950; color:var(--text); line-height:1.35;">{{ p.title }}</div>
+            <div class="meta">👀 {{ p.views }} · 👍 {{ p.like_count }} · ⭐ {{ p.favorite_count }}</div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="meta" style="margin-top:10px;">暂无相关推荐</div>
+    {% endif %}
+</div>
+{% endblock %}

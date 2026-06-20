@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}后台管理{% endblock %}
+
+{% block content %}
+  <div class="title" style="font-size:18px;">后台管理中心</div>
+  <div class="meta" style="margin-top:6px;">仅管理员可见 · 统一管理全站帖子 / 评论 / 用户</div>
+
+  <div style="display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-top: 14px;">
+    <div class="card">
+      <div class="meta">全站帖子</div>
+      <div style="font-size:22px;font-weight:950;">{{ total.posts }}</div>
+    </div>
+    <div class="card">
+      <div class="meta">全站评论</div>
+      <div style="font-size:22px;font-weight:950;">{{ total.comments }}</div>
+    </div>
+    <div class="card">
+      <div class="meta">注册用户</div>
+      <div style="font-size:22px;font-weight:950;">{{ total.users }}</div>
+    </div>
+    <div class="card">
+      <div class="meta">管理员</div>
+      <div style="font-size:22px;font-weight:950;">{{ total.admins }}</div>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-top: 16px;">
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <div style="font-size:14px;font-weight:950;">帖子管理</div>
+          <div class="meta">查看 / 删除全站帖子</div>
+        </div>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('admin_posts') }}">进入列表</a>
+      </div>
+      <div style="margin-top:2px; display:flex; flex-direction:column; gap:8px; flex:1;">
+        {% for p in latest_posts %}
+        <a href="{{ url_for('post', post_id=p.id) }}" style="text-decoration:none;">
+          <div style="font-size:13px;font-weight:900;color:var(--text);">{{ p.title }}</div>
+          <div class="meta">{{ p.author.username }} · {{ p.date_posted.strftime('%Y-%m-%d %H:%M') }}</div>
+        </a>
+        {% endfor %}
+        {% if latest_posts|length == 0 %}
+        <div class="meta">暂无帖子</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <div style="font-size:14px;font-weight:950;">用户管理</div>
+          <div class="meta">查看用户 / 管理管理员角色</div>
+        </div>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('admin_users') }}">进入列表</a>
+      </div>
+      <div style="margin-top:2px; display:flex; flex-direction:column; gap:8px; flex:1;">
+        {% for u in latest_users %}
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <div style="font-size:13px;font-weight:900;">{{ u.username }}</div>
+          <div class="meta">{% if u.is_admin %}管理员{% else %}普通用户{% endif %}</div>
+        </div>
+        {% endfor %}
+        {% if latest_users|length == 0 %}
+        <div class="meta">暂无用户</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

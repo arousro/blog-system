@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}发布内容{% endblock %}
+
+{% block content %}
+    <div style="max-width: 800px; margin: 0 auto;">
+        <h2 style="font-size: 20px; margin-bottom: 20px;">发布内容</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            <div style="margin-bottom: 12px;">
+                <input type="text" name="title" placeholder="填写标题" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px;">
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <textarea name="content" placeholder="正文内容" rows="10" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; resize: vertical;"></textarea>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label style="font-weight: bold;">分类</label>
+                    {% if current_user.is_admin %}
+                    <a href="{{ url_for('add_category', next=url_for('new_post')) }}" style="font-size: 12px; color: #007bff; text-decoration: none;">+ 快速新建分类</a>
+                    <a href="{{ url_for('manage_taxonomy', next=url_for('new_post')) }}" style="font-size: 12px; color: #555; text-decoration: none; margin-left: 10px;">管理</a>
+                    {% endif %}
+                </div>
+                <select name="category_id" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                    <option value="">未分类</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label style="font-weight: bold;">标签</label>
+                    {% if current_user.is_admin %}
+                    <a href="{{ url_for('add_tag', next=url_for('new_post')) }}" style="font-size: 12px; color: #007bff; text-decoration: none;">+ 快速新建标签</a>
+                    <a href="{{ url_for('manage_taxonomy', next=url_for('new_post')) }}" style="font-size: 12px; color: #555; text-decoration: none; margin-left: 10px;">管理</a>
+                    {% endif %}
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px;">
+                    {% for tag in tags %}
+                    <label style="display: inline-flex; align-items: center; gap: 6px; font-weight: normal;">
+                        <input type="checkbox" name="tag_ids" value="{{ tag.id }}"> {{ tag.name }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div style="border: 2px dashed #ddd; border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 20px;">
+                <input type="file" name="image" accept="image/*" id="image-upload" style="display: none;" multiple>
+                <label for="image-upload" style="cursor: pointer; display: block;">
+                    <div style="font-size: 36px; color: #ddd; margin-bottom: 10px;">+</div>
+                    <div style="font-size: 14px; color: #666;">可选：上传配图</div>
+                </label>
+                <div id="image-preview" style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px;"></div>
+            </div>
+
+            <button type="submit" style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; font-size: 16px; cursor: pointer;">发布</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('image-upload').addEventListener('change', function(e) {
+            const previewContainer = document.getElementById('image-preview');
+            previewContainer.innerHTML = '';
+            Array.from(e.target.files).forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const img = document.createElement('img');
+                        img.src = event.target.result;
+                        img.style.width = '100px';
+                        img.style.height = '100px';
+                        img.style.objectFit = 'cover';
+                        img.style.borderRadius = '4px';
+                        previewContainer.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+    </script>
+{% endblock %}

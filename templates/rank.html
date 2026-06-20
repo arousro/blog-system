@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}排行榜{% endblock %}
+
+{% block content %}
+  <div class="title" style="font-size:18px;">作者/文章维度排行榜</div>
+  <div class="meta" style="margin-top:6px;">按互动指标切换排序（点赞/收藏/评论/评论点赞）</div>
+
+  <div class="chip-row" style="margin-top: 14px;">
+    <a class="chip {% if sort == 'likes' %}active{% endif %}" href="{{ url_for('rank', sort='likes') }}">最多赞</a>
+    <a class="chip {% if sort == 'favorites' %}active{% endif %}" href="{{ url_for('rank', sort='favorites') }}">最多藏</a>
+    <a class="chip {% if sort == 'comments' %}active{% endif %}" href="{{ url_for('rank', sort='comments') }}">最多评</a>
+    <a class="chip {% if sort == 'comment_likes' %}active{% endif %}" href="{{ url_for('rank', sort='comment_likes') }}">评论点赞最多</a>
+  </div>
+
+  {% for post in items %}
+    <div class="card">
+      <div class="post-header">
+        <a href="{{ url_for('user_profile', user_id=post.author.id) }}" style="text-decoration:none; color:inherit;">
+          {% if post.author.avatar_data %}
+            <img src="{{ url_for('avatar_image', user_id=post.author.id) }}" class="avatar" alt="avatar">
+          {% else %}
+            <div class="avatar">{{ post.author.username[0] }}</div>
+          {% endif %}
+        </a>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:14px; font-weight:950;">{{ post.author.username }}</div>
+          <div class="meta">{{ post.date_posted.strftime('%Y-%m-%d %H:%M') }} · 👀 {{ post.views }}</div>
+        </div>
+      </div>
+
+      <a href="{{ url_for('post', post_id=post.id) }}" style="text-decoration:none; color:inherit; display:block;">
+        <div class="title">{{ post.title }}</div>
+        <div class="excerpt">{{ post.content|striptags|truncate(200) }}</div>
+      </a>
+
+      <div class="actions">
+        <span class="btn btn-muted btn-sm" style="cursor:default;">👍 {{ post.like_count }}</span>
+        <span class="btn btn-muted btn-sm" style="cursor:default;">⭐ {{ post.favorite_count }}</span>
+        <span class="btn btn-muted btn-sm" style="cursor:default;">💬 {{ post.comment_count }}</span>
+        <span class="btn btn-muted btn-sm" style="cursor:default;">🧡 {{ post.comment_like_count }}</span>
+      </div>
+    </div>
+  {% endfor %}
+
+  {% if items|length == 0 %}
+    <div class="state">
+      <div class="state-title">暂无排行榜数据</div>
+      <div class="state-hint">先发布内容并产生互动后再来看。</div>
+    </div>
+  {% endif %}
+
+  {% if posts.pages > 1 %}
+    <div class="pagination">
+      {% if posts.has_prev %}
+        <a class="page-link" href="{{ url_for(pagination_endpoint, page=posts.prev_num, **pagination_params) }}">上一页</a>
+      {% endif %}
+      {% for page_num in posts.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+        {% if page_num %}
+          {% if page_num == posts.page %}
+            <span class="page-current">{{ page_num }}</span>
+          {% else %}
+            <a class="page-link" href="{{ url_for(pagination_endpoint, page=page_num, **pagination_params) }}">{{ page_num }}</a>
+          {% endif %}
+        {% else %}
+          <span class="page-ellipsis">…</span>
+        {% endif %}
+      {% endfor %}
+      {% if posts.has_next %}
+        <a class="page-link" href="{{ url_for(pagination_endpoint, page=posts.next_num, **pagination_params) }}">下一页</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}
+

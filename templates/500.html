@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}服务器错误{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="state">
+    <div class="state-title">500 · 服务器开小差了</div>
+    <div class="state-hint" style="margin-top:10px;">
+      我们已经记录了错误，你可以稍后再试一次。
+      <div style="margin-top:14px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-primary" href="{{ url_for('home') }}">回到首页</a>
+        <a class="btn btn-ghost" href="javascript:location.reload()">刷新重试</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

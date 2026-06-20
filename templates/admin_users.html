@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}用户管理{% endblock %}
+
+{% block content %}
+  <div class="title" style="font-size:18px;">用户管理</div>
+  <div class="meta" style="margin-top:6px;">查看所有用户，并授予 / 撤销管理员权限</div>
+
+  {% for u in users.items %}
+  <div class="card" style="display:flex; align-items:center; gap:12px;">
+    {% if u.avatar_data %}
+      <img src="{{ url_for('avatar_image', user_id=u.id) }}" class="avatar" alt="avatar">
+    {% else %}
+      <div class="avatar">{{ u.username[0] }}</div>
+    {% endif %}
+    <div style="flex:1; min-width:0;">
+      <div style="font-size:14px;font-weight:950;">{{ u.username }}</div>
+      <div class="meta" style="margin-top:4px;">
+        文章 {{ u.posts|length }} · 评论 {{ u.comments|length }} · 粉丝 {{ u.followers.count() }}
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span class="meta">{% if u.is_admin %}管理员{% else %}普通用户{% endif %}</span>
+      {% if current_user.id != u.id %}
+      <form method="POST" action="{{ url_for('admin_toggle_user_admin', user_id=u.id) }}" style="display:inline;"
+            onsubmit="return confirm('{% if u.is_admin %}确定撤销该管理员？{% else %}确定将其设为管理员？{% endif %}');">
+        <button type="submit" class="btn btn-sm {% if u.is_admin %}btn-muted{% else %}btn-primary{% endif %}">
+          {% if u.is_admin %}撤销管理员{% else %}设为管理员{% endif %}
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+
+  {% if users.items|length == 0 %}
+  <div class="state">
+    <div class="state-title">暂无用户</div>
+    <div class="state-hint">当前系统中还没有注册用户。</div>
+  </div>
+  {% endif %}
+
+  {% if users.pages > 1 %}
+  <div class="pagination">
+    {% if users.has_prev %}
+      <a class="page-link" href="{{ url_for('admin_users', page=users.prev_num) }}">上一页</a>
+    {% endif %}
+    {% for page_num in users.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+      {% if page_num %}
+        {% if page_num == users.page %}
+          <span class="page-current">{{ page_num }}</span>
+        {% else %}
+          <a class="page-link" href="{{ url_for('admin_users', page=page_num) }}">{{ page_num }}</a>
+        {% endif %}
+      {% else %}
+        <span class="page-ellipsis">…</span>
+      {% endif %}
+    {% endfor %}
+    {% if users.has_next %}
+      <a class="page-link" href="{{ url_for('admin_users', page=users.next_num) }}">下一页</a>
+    {% endif %}
+  </div>
+  {% endif %}
+{% endblock %}
+

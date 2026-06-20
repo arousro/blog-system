@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}分类/标签管理{% endblock %}
+
+{% block content %}
+    <div style="max-width: 900px; margin: 0 auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="font-size: 20px;">分类/标签管理</h2>
+            <a href="{{ next_url }}" style="padding: 8px 12px; background: #f0f0f0; border-radius: 6px; text-decoration: none; color: #333;">返回</a>
+        </div>
+
+        <div style="background: #fff; border: 1px solid #eee; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+            <h3 style="margin-bottom: 12px;">管理员提升</h3>
+            <form method="POST" action="{{ url_for('promote_admin') }}" style="margin-bottom: 8px;">
+                <input type="hidden" name="next" value="{{ url_for('manage_taxonomy', next=next_url) }}">
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <input type="text" name="username" placeholder="输入要提升的用户名" required style="flex: 1;">
+                    <button type="submit">提升为管理员</button>
+                </div>
+            </form>
+            <div style="font-size: 12px; color: #666;">当前管理员：
+                {% for admin in admins %}
+                    <span style="display: inline-flex; align-items: center; margin-right: 6px; padding: 2px 8px; background: #f6f6f6; border-radius: 999px; gap: 6px;">
+                        {{ admin.username }}
+                        <form method="POST" action="{{ url_for('demote_admin') }}" style="display: inline; margin: 0;">
+                            <input type="hidden" name="next" value="{{ url_for('manage_taxonomy', next=next_url) }}">
+                            <input type="hidden" name="user_id" value="{{ admin.id }}">
+                            <button type="submit" style="padding: 2px 6px; font-size: 11px; background: #dc3545; border-radius: 10px;" onclick="return confirm('确定撤销该管理员吗？');">撤销</button>
+                        </form>
+                    </span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div style="background: #fff; border: 1px solid #eee; border-radius: 8px; padding: 16px;">
+                <h3 style="margin-bottom: 12px;">分类管理</h3>
+
+                <form method="POST" action="{{ url_for('add_category') }}" style="margin-bottom: 12px;">
+                    <input type="hidden" name="next" value="{{ url_for('manage_taxonomy', next=next_url) }}">
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="text" name="name" placeholder="新分类名称" required style="flex: 1;">
+                        <button type="submit">新增</button>
+                    </div>
+                </form>
+
+                {% for category in categories %}
+                <div style="display: flex; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid #f5f5f5;">
+                    <span style="font-size: 12px; color: #666; background: #f6f6f6; padding: 4px 8px; border-radius: 999px; white-space: nowrap;">{{ category.posts|length }} 篇</span>
+                    <form method="POST" action="{{ url_for('rename_category', category_id=category.id) }}" style="display: flex; gap: 8px; flex: 1; align-items: center;">
+                        <input type="hidden" name="next" value="{{ url_for('manage_taxonomy', next=next_url) }}">
+                        <input type="text" name="name" value="{{ category.name }}" required style="flex: 1;">
+                        <button type="submit">重命名</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('delete_category', category_id=category.id) }}" onsubmit="return confirm('删除分类后，关联文章会变成未分类，确定删除吗？');">
+                        <input type="hidden" name="next" value="{{ url_for('manage_taxonomy', next=next_url) }}">
+                        <button type="submit" style="background: #dc3545;">删除</button>
+                    </form>
+                </div>
+                {% endfor %}
+
+                {% if categories|length == 0 %}
+                <div style="color: #999; padding: 8px 0;">暂无分类</div>
+                {% endif %}
+            </div>
+
+            <div style="background: #fff; border: 1px solid #eee; border-radius: 8px; padding: 16px;">
+                <h3 style="margin-bottom: 12px;">标签管理</h3>
+
+                <form method="POST" action="{{ url_for('add_tag') }}" style="margin-bottom: 12px;">
+                    <input type="hidden" name="next" value="{{ url_for('manage_taxonomy', next=next_url) }}">
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="text" name="name" placeholder="新标签名称" required style="flex: 1;">
+                        <button type="submit">新增</button>
+                    </div>
+                </form>
+
+                {% for tag in tags %}
+                <div style="display: flex; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid #f5f5f5;">
+                    <span style="font-size: 12px; color: #666; background: #f6f6f6; padding: 4px 8px; border-radius: 999px; white-space: nowrap;">{{ tag.posts.count() }} 篇</span>
+                    <form method="POST" action="{{ url_for('rename_tag', tag_id=tag.id) }}" style="display: flex; gap: 8px; flex: 1; align-items: center;">
+                        <input type="hidden" name="next" value="{{ url_for('manage_taxonomy', next=next_url) }}">
+                        <input type="text" name="name" value="{{ tag.name }}" required style="flex: 1;">
+                        <button type="submit">重命名</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('delete_tag', tag_id=tag.id) }}" onsubmit="return confirm('删除标签后，文章会取消该标签，确定删除吗？');">
+                        <input type="hidden" name="next" value="{{ url_for('manage_taxonomy', next=next_url) }}">
+                        <button type="submit" style="background: #dc3545;">删除</button>
+                    </form>
+                </div>
+                {% endfor %}
+
+                {% if tags|length == 0 %}
+                <div style="color: #999; padding: 8px 0;">暂无标签</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
